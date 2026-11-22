@@ -1,0 +1,4 @@
+line_id,orders,units_produced,units_defective,defect_rate,defect_cost_pkr,rework_units,rework_cost_pkr,scrap_units,scrap_cost_pkr,quality_cost_pkr
+LINE-A,92,83863,2389,2.8486937028248454,42662,1425,10098,964,17417,27515
+LINE-B,109,96654,4607,4.766486643077369,88109,2752,21109,1855,35339,56448
+LINE-C,110,96050,3032,3.1566892243623115,59677,1820,14477,1212,23474,37951

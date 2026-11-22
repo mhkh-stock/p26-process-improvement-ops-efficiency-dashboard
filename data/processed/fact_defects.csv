@@ -1,0 +1,446 @@
+defect_id,order_id,defect_cause,units_affected
+DEF-0001,ORD-0001,Seal failure,19
+DEF-0002,ORD-0001,Material damage,13
+DEF-0003,ORD-0002,Wrong label,62
+DEF-0004,ORD-0003,Misprint,54
+DEF-0005,ORD-0004,Misprint,22
+DEF-0006,ORD-0005,Misprint,49
+DEF-0007,ORD-0006,Material damage,43
+DEF-0008,ORD-0007,Seal failure,25
+DEF-0009,ORD-0008,Seal failure,66
+DEF-0010,ORD-0009,Seal failure,33
+DEF-0011,ORD-0010,Material damage,17
+DEF-0012,ORD-0010,Material damage,16
+DEF-0013,ORD-0011,Wrong label,8
+DEF-0014,ORD-0012,Seal failure,30
+DEF-0015,ORD-0012,Cut misalignment,16
+DEF-0016,ORD-0013,Misprint,7
+DEF-0017,ORD-0013,Material damage,3
+DEF-0018,ORD-0014,Misprint,48
+DEF-0019,ORD-0015,Misprint,38
+DEF-0020,ORD-0015,Wrong label,17
+DEF-0021,ORD-0016,Seal failure,9
+DEF-0022,ORD-0016,Material damage,5
+DEF-0023,ORD-0017,Material damage,32
+DEF-0024,ORD-0018,Seal failure,35
+DEF-0025,ORD-0019,Seal failure,26
+DEF-0026,ORD-0020,Seal failure,11
+DEF-0027,ORD-0020,Material damage,8
+DEF-0028,ORD-0021,Misprint,59
+DEF-0029,ORD-0021,Wrong label,15
+DEF-0030,ORD-0022,Material damage,53
+DEF-0031,ORD-0023,Cut misalignment,18
+DEF-0032,ORD-0023,Misprint,11
+DEF-0033,ORD-0024,Seal failure,29
+DEF-0034,ORD-0025,Cut misalignment,12
+DEF-0035,ORD-0025,Seal failure,4
+DEF-0036,ORD-0026,Misprint,50
+DEF-0037,ORD-0027,Cut misalignment,62
+DEF-0038,ORD-0028,Cut misalignment,14
+DEF-0039,ORD-0028,Misprint,10
+DEF-0040,ORD-0029,Cut misalignment,17
+DEF-0041,ORD-0029,Misprint,15
+DEF-0042,ORD-0030,Misprint,42
+DEF-0043,ORD-0031,Material damage,35
+DEF-0044,ORD-0032,Cut misalignment,23
+DEF-0045,ORD-0033,Misprint,17
+DEF-0046,ORD-0034,Misprint,75
+DEF-0047,ORD-0035,Cut misalignment,90
+DEF-0048,ORD-0036,Misprint,11
+DEF-0049,ORD-0036,Wrong label,8
+DEF-0050,ORD-0037,Wrong label,6
+DEF-0051,ORD-0037,Misprint,5
+DEF-0052,ORD-0038,Wrong label,6
+DEF-0053,ORD-0038,Misprint,3
+DEF-0054,ORD-0039,Misprint,5
+DEF-0055,ORD-0039,Wrong label,4
+DEF-0056,ORD-0040,Wrong label,40
+DEF-0057,ORD-0041,Misprint,8
+DEF-0058,ORD-0041,Material damage,7
+DEF-0059,ORD-0042,Wrong label,10
+DEF-0060,ORD-0042,Material damage,5
+DEF-0061,ORD-0043,Cut misalignment,9
+DEF-0062,ORD-0043,Cut misalignment,6
+DEF-0063,ORD-0044,Misprint,8
+DEF-0064,ORD-0044,Wrong label,5
+DEF-0065,ORD-0045,Wrong label,21
+DEF-0066,ORD-0045,Misprint,18
+DEF-0067,ORD-0046,Material damage,23
+DEF-0068,ORD-0047,Seal failure,6
+DEF-0069,ORD-0047,Misprint,5
+DEF-0070,ORD-0048,Wrong label,14
+DEF-0071,ORD-0049,Seal failure,35
+DEF-0072,ORD-0050,Misprint,23
+DEF-0073,ORD-0050,Cut misalignment,15
+DEF-0074,ORD-0051,Cut misalignment,7
+DEF-0075,ORD-0051,Seal failure,6
+DEF-0076,ORD-0052,Cut misalignment,25
+DEF-0077,ORD-0052,Misprint,9
+DEF-0078,ORD-0053,Wrong label,21
+DEF-0079,ORD-0053,Misprint,20
+DEF-0080,ORD-0054,Cut misalignment,25
+DEF-0081,ORD-0055,Seal failure,14
+DEF-0082,ORD-0056,Seal failure,10
+DEF-0083,ORD-0056,Seal failure,5
+DEF-0084,ORD-0057,Wrong label,35
+DEF-0085,ORD-0057,Misprint,13
+DEF-0086,ORD-0058,Misprint,24
+DEF-0087,ORD-0059,Seal failure,45
+DEF-0088,ORD-0060,Misprint,6
+DEF-0089,ORD-0060,Misprint,6
+DEF-0090,ORD-0061,Misprint,29
+DEF-0091,ORD-0062,Wrong label,26
+DEF-0092,ORD-0062,Seal failure,24
+DEF-0093,ORD-0063,Misprint,19
+DEF-0094,ORD-0063,Misprint,6
+DEF-0095,ORD-0064,Misprint,23
+DEF-0096,ORD-0064,Seal failure,7
+DEF-0097,ORD-0065,Seal failure,22
+DEF-0098,ORD-0066,Misprint,20
+DEF-0099,ORD-0067,Wrong label,22
+DEF-0100,ORD-0067,Misprint,19
+DEF-0101,ORD-0068,Misprint,19
+DEF-0102,ORD-0068,Misprint,8
+DEF-0103,ORD-0069,Material damage,31
+DEF-0104,ORD-0070,Wrong label,17
+DEF-0105,ORD-0070,Misprint,15
+DEF-0106,ORD-0071,Misprint,56
+DEF-0107,ORD-0072,Misprint,14
+DEF-0108,ORD-0073,Misprint,38
+DEF-0109,ORD-0074,Seal failure,34
+DEF-0110,ORD-0075,Misprint,68
+DEF-0111,ORD-0076,Cut misalignment,33
+DEF-0112,ORD-0076,Misprint,16
+DEF-0113,ORD-0077,Wrong label,40
+DEF-0114,ORD-0077,Wrong label,32
+DEF-0115,ORD-0078,Seal failure,32
+DEF-0116,ORD-0079,Material damage,30
+DEF-0117,ORD-0080,Misprint,32
+DEF-0118,ORD-0081,Cut misalignment,17
+DEF-0119,ORD-0081,Seal failure,12
+DEF-0120,ORD-0082,Wrong label,36
+DEF-0121,ORD-0083,Misprint,5
+DEF-0122,ORD-0083,Cut misalignment,5
+DEF-0123,ORD-0084,Wrong label,9
+DEF-0124,ORD-0084,Seal failure,8
+DEF-0125,ORD-0085,Material damage,32
+DEF-0126,ORD-0085,Seal failure,28
+DEF-0127,ORD-0086,Seal failure,50
+DEF-0128,ORD-0086,Cut misalignment,13
+DEF-0129,ORD-0087,Seal failure,28
+DEF-0130,ORD-0088,Cut misalignment,38
+DEF-0131,ORD-0089,Seal failure,30
+DEF-0132,ORD-0090,Misprint,13
+DEF-0133,ORD-0090,Wrong label,7
+DEF-0134,ORD-0091,Seal failure,11
+DEF-0135,ORD-0092,Material damage,8
+DEF-0136,ORD-0092,Misprint,3
+DEF-0137,ORD-0093,Misprint,15
+DEF-0138,ORD-0093,Misprint,7
+DEF-0139,ORD-0094,Cut misalignment,23
+DEF-0140,ORD-0094,Cut misalignment,17
+DEF-0141,ORD-0095,Cut misalignment,24
+DEF-0142,ORD-0096,Seal failure,26
+DEF-0143,ORD-0096,Misprint,10
+DEF-0144,ORD-0097,Misprint,5
+DEF-0145,ORD-0097,Seal failure,5
+DEF-0146,ORD-0098,Material damage,24
+DEF-0147,ORD-0098,Material damage,16
+DEF-0148,ORD-0099,Wrong label,46
+DEF-0149,ORD-0100,Misprint,39
+DEF-0150,ORD-0100,Misprint,30
+DEF-0151,ORD-0101,Misprint,10
+DEF-0152,ORD-0101,Misprint,5
+DEF-0153,ORD-0102,Material damage,14
+DEF-0154,ORD-0103,Misprint,34
+DEF-0155,ORD-0104,Seal failure,18
+DEF-0156,ORD-0105,Wrong label,14
+DEF-0157,ORD-0106,Misprint,39
+DEF-0158,ORD-0107,Misprint,32
+DEF-0159,ORD-0108,Misprint,18
+DEF-0160,ORD-0108,Misprint,8
+DEF-0161,ORD-0109,Misprint,12
+DEF-0162,ORD-0109,Misprint,12
+DEF-0163,ORD-0110,Material damage,10
+DEF-0164,ORD-0110,Material damage,9
+DEF-0165,ORD-0111,Misprint,9
+DEF-0166,ORD-0111,Misprint,7
+DEF-0167,ORD-0112,Seal failure,18
+DEF-0168,ORD-0113,Seal failure,27
+DEF-0169,ORD-0113,Misprint,11
+DEF-0170,ORD-0114,Misprint,21
+DEF-0171,ORD-0115,Cut misalignment,20
+DEF-0172,ORD-0116,Misprint,12
+DEF-0173,ORD-0116,Seal failure,6
+DEF-0174,ORD-0117,Misprint,16
+DEF-0175,ORD-0118,Wrong label,8
+DEF-0176,ORD-0118,Misprint,6
+DEF-0177,ORD-0119,Cut misalignment,42
+DEF-0178,ORD-0120,Misprint,14
+DEF-0179,ORD-0120,Seal failure,4
+DEF-0180,ORD-0121,Seal failure,74
+DEF-0181,ORD-0122,Misprint,20
+DEF-0182,ORD-0122,Wrong label,13
+DEF-0183,ORD-0123,Material damage,41
+DEF-0184,ORD-0123,Misprint,24
+DEF-0185,ORD-0124,Material damage,21
+DEF-0186,ORD-0125,Material damage,46
+DEF-0187,ORD-0126,Seal failure,9
+DEF-0188,ORD-0127,Seal failure,18
+DEF-0189,ORD-0128,Misprint,15
+DEF-0190,ORD-0128,Seal failure,4
+DEF-0191,ORD-0129,Misprint,51
+DEF-0192,ORD-0130,Cut misalignment,35
+DEF-0193,ORD-0131,Seal failure,31
+DEF-0194,ORD-0132,Misprint,9
+DEF-0195,ORD-0132,Cut misalignment,3
+DEF-0196,ORD-0133,Seal failure,22
+DEF-0197,ORD-0134,Seal failure,9
+DEF-0198,ORD-0135,Misprint,10
+DEF-0199,ORD-0135,Material damage,4
+DEF-0200,ORD-0136,Cut misalignment,11
+DEF-0201,ORD-0137,Seal failure,27
+DEF-0202,ORD-0137,Wrong label,13
+DEF-0203,ORD-0138,Seal failure,31
+DEF-0204,ORD-0138,Misprint,26
+DEF-0205,ORD-0139,Misprint,13
+DEF-0206,ORD-0140,Misprint,39
+DEF-0207,ORD-0141,Cut misalignment,36
+DEF-0208,ORD-0141,Material damage,14
+DEF-0209,ORD-0142,Wrong label,30
+DEF-0210,ORD-0143,Wrong label,15
+DEF-0211,ORD-0144,Misprint,26
+DEF-0212,ORD-0145,Misprint,20
+DEF-0213,ORD-0146,Misprint,26
+DEF-0214,ORD-0147,Misprint,16
+DEF-0215,ORD-0147,Cut misalignment,12
+DEF-0216,ORD-0148,Seal failure,21
+DEF-0217,ORD-0149,Cut misalignment,15
+DEF-0218,ORD-0150,Material damage,24
+DEF-0219,ORD-0151,Wrong label,29
+DEF-0220,ORD-0152,Seal failure,10
+DEF-0221,ORD-0152,Wrong label,6
+DEF-0222,ORD-0153,Misprint,36
+DEF-0223,ORD-0153,Seal failure,15
+DEF-0224,ORD-0154,Misprint,62
+DEF-0225,ORD-0155,Misprint,48
+DEF-0226,ORD-0156,Cut misalignment,15
+DEF-0227,ORD-0156,Seal failure,7
+DEF-0228,ORD-0157,Misprint,39
+DEF-0229,ORD-0158,Misprint,27
+DEF-0230,ORD-0159,Misprint,43
+DEF-0231,ORD-0160,Wrong label,14
+DEF-0232,ORD-0161,Misprint,53
+DEF-0233,ORD-0162,Cut misalignment,37
+DEF-0234,ORD-0163,Misprint,20
+DEF-0235,ORD-0164,Wrong label,61
+DEF-0236,ORD-0165,Misprint,52
+DEF-0237,ORD-0166,Misprint,43
+DEF-0238,ORD-0167,Cut misalignment,46
+DEF-0239,ORD-0168,Seal failure,28
+DEF-0240,ORD-0169,Material damage,50
+DEF-0241,ORD-0170,Seal failure,19
+DEF-0242,ORD-0171,Wrong label,21
+DEF-0243,ORD-0172,Misprint,49
+DEF-0244,ORD-0173,Cut misalignment,14
+DEF-0245,ORD-0174,Misprint,25
+DEF-0246,ORD-0174,Wrong label,14
+DEF-0247,ORD-0175,Material damage,33
+DEF-0248,ORD-0176,Seal failure,42
+DEF-0249,ORD-0177,Misprint,32
+DEF-0250,ORD-0178,Misprint,26
+DEF-0251,ORD-0179,Misprint,11
+DEF-0252,ORD-0179,Misprint,10
+DEF-0253,ORD-0180,Seal failure,10
+DEF-0254,ORD-0180,Misprint,7
+DEF-0255,ORD-0181,Cut misalignment,81
+DEF-0256,ORD-0182,Misprint,12
+DEF-0257,ORD-0183,Wrong label,43
+DEF-0258,ORD-0184,Wrong label,9
+DEF-0259,ORD-0184,Wrong label,3
+DEF-0260,ORD-0185,Misprint,12
+DEF-0261,ORD-0185,Seal failure,5
+DEF-0262,ORD-0186,Seal failure,31
+DEF-0263,ORD-0186,Misprint,9
+DEF-0264,ORD-0187,Misprint,34
+DEF-0265,ORD-0188,Misprint,48
+DEF-0266,ORD-0189,Cut misalignment,21
+DEF-0267,ORD-0189,Misprint,14
+DEF-0268,ORD-0190,Cut misalignment,65
+DEF-0269,ORD-0191,Misprint,38
+DEF-0270,ORD-0192,Wrong label,69
+DEF-0271,ORD-0193,Material damage,28
+DEF-0272,ORD-0194,Misprint,48
+DEF-0273,ORD-0195,Cut misalignment,32
+DEF-0274,ORD-0196,Misprint,17
+DEF-0275,ORD-0197,Material damage,45
+DEF-0276,ORD-0198,Cut misalignment,32
+DEF-0277,ORD-0199,Wrong label,50
+DEF-0278,ORD-0200,Seal failure,12
+DEF-0279,ORD-0200,Material damage,10
+DEF-0280,ORD-0201,Misprint,36
+DEF-0281,ORD-0201,Seal failure,35
+DEF-0282,ORD-0202,Misprint,27
+DEF-0283,ORD-0203,Material damage,14
+DEF-0284,ORD-0203,Seal failure,6
+DEF-0285,ORD-0204,Material damage,22
+DEF-0286,ORD-0204,Cut misalignment,9
+DEF-0287,ORD-0205,Misprint,15
+DEF-0288,ORD-0206,Cut misalignment,23
+DEF-0289,ORD-0207,Misprint,17
+DEF-0290,ORD-0207,Material damage,8
+DEF-0291,ORD-0208,Seal failure,15
+DEF-0292,ORD-0208,Material damage,12
+DEF-0293,ORD-0209,Misprint,12
+DEF-0294,ORD-0209,Cut misalignment,12
+DEF-0295,ORD-0210,Material damage,41
+DEF-0296,ORD-0210,Wrong label,24
+DEF-0297,ORD-0211,Material damage,40
+DEF-0298,ORD-0212,Seal failure,5
+DEF-0299,ORD-0212,Cut misalignment,5
+DEF-0300,ORD-0213,Material damage,16
+DEF-0301,ORD-0214,Misprint,15
+DEF-0302,ORD-0215,Seal failure,28
+DEF-0303,ORD-0215,Cut misalignment,8
+DEF-0304,ORD-0216,Misprint,10
+DEF-0305,ORD-0217,Wrong label,25
+DEF-0306,ORD-0218,Misprint,25
+DEF-0307,ORD-0218,Misprint,13
+DEF-0308,ORD-0219,Cut misalignment,21
+DEF-0309,ORD-0219,Wrong label,5
+DEF-0310,ORD-0220,Seal failure,84
+DEF-0311,ORD-0221,Cut misalignment,20
+DEF-0312,ORD-0221,Misprint,19
+DEF-0313,ORD-0222,Cut misalignment,39
+DEF-0314,ORD-0223,Seal failure,18
+DEF-0315,ORD-0224,Wrong label,41
+DEF-0316,ORD-0224,Material damage,13
+DEF-0317,ORD-0225,Cut misalignment,6
+DEF-0318,ORD-0225,Wrong label,5
+DEF-0319,ORD-0226,Seal failure,17
+DEF-0320,ORD-0227,Material damage,3
+DEF-0321,ORD-0227,Seal failure,2
+DEF-0322,ORD-0228,Misprint,23
+DEF-0323,ORD-0229,Misprint,27
+DEF-0324,ORD-0230,Cut misalignment,16
+DEF-0325,ORD-0230,Seal failure,6
+DEF-0326,ORD-0231,Wrong label,11
+DEF-0327,ORD-0232,Wrong label,54
+DEF-0328,ORD-0233,Seal failure,30
+DEF-0329,ORD-0233,Seal failure,28
+DEF-0330,ORD-0234,Cut misalignment,35
+DEF-0331,ORD-0235,Misprint,13
+DEF-0332,ORD-0235,Misprint,9
+DEF-0333,ORD-0236,Material damage,11
+DEF-0334,ORD-0236,Misprint,8
+DEF-0335,ORD-0237,Seal failure,27
+DEF-0336,ORD-0237,Seal failure,14
+DEF-0337,ORD-0238,Material damage,25
+DEF-0338,ORD-0238,Wrong label,18
+DEF-0339,ORD-0239,Seal failure,19
+DEF-0340,ORD-0240,Misprint,68
+DEF-0341,ORD-0241,Material damage,21
+DEF-0342,ORD-0242,Cut misalignment,19
+DEF-0343,ORD-0243,Material damage,22
+DEF-0344,ORD-0243,Misprint,6
+DEF-0345,ORD-0244,Seal failure,42
+DEF-0346,ORD-0245,Misprint,57
+DEF-0347,ORD-0246,Wrong label,13
+DEF-0348,ORD-0246,Material damage,4
+DEF-0349,ORD-0247,Wrong label,15
+DEF-0350,ORD-0247,Misprint,15
+DEF-0351,ORD-0248,Wrong label,10
+DEF-0352,ORD-0249,Material damage,9
+DEF-0353,ORD-0250,Cut misalignment,33
+DEF-0354,ORD-0251,Cut misalignment,54
+DEF-0355,ORD-0251,Misprint,19
+DEF-0356,ORD-0252,Wrong label,29
+DEF-0357,ORD-0253,Seal failure,20
+DEF-0358,ORD-0254,Cut misalignment,14
+DEF-0359,ORD-0254,Material damage,7
+DEF-0360,ORD-0255,Misprint,50
+DEF-0361,ORD-0256,Misprint,19
+DEF-0362,ORD-0256,Misprint,6
+DEF-0363,ORD-0257,Misprint,20
+DEF-0364,ORD-0257,Seal failure,13
+DEF-0365,ORD-0258,Misprint,11
+DEF-0366,ORD-0259,Cut misalignment,34
+DEF-0367,ORD-0259,Misprint,11
+DEF-0368,ORD-0260,Wrong label,19
+DEF-0369,ORD-0260,Material damage,19
+DEF-0370,ORD-0261,Misprint,12
+DEF-0371,ORD-0262,Seal failure,20
+DEF-0372,ORD-0262,Cut misalignment,9
+DEF-0373,ORD-0263,Cut misalignment,43
+DEF-0374,ORD-0264,Cut misalignment,38
+DEF-0375,ORD-0264,Misprint,16
+DEF-0376,ORD-0265,Seal failure,16
+DEF-0377,ORD-0265,Misprint,16
+DEF-0378,ORD-0266,Misprint,12
+DEF-0379,ORD-0266,Cut misalignment,7
+DEF-0380,ORD-0267,Material damage,5
+DEF-0381,ORD-0267,Misprint,5
+DEF-0382,ORD-0268,Cut misalignment,25
+DEF-0383,ORD-0268,Cut misalignment,13
+DEF-0384,ORD-0269,Wrong label,29
+DEF-0385,ORD-0270,Cut misalignment,51
+DEF-0386,ORD-0271,Misprint,22
+DEF-0387,ORD-0272,Wrong label,43
+DEF-0388,ORD-0273,Material damage,21
+DEF-0389,ORD-0273,Seal failure,15
+DEF-0390,ORD-0274,Seal failure,10
+DEF-0391,ORD-0275,Misprint,42
+DEF-0392,ORD-0276,Seal failure,42
+DEF-0393,ORD-0277,Misprint,59
+DEF-0394,ORD-0277,Misprint,15
+DEF-0395,ORD-0278,Seal failure,15
+DEF-0396,ORD-0278,Misprint,5
+DEF-0397,ORD-0279,Misprint,32
+DEF-0398,ORD-0279,Misprint,28
+DEF-0399,ORD-0280,Cut misalignment,44
+DEF-0400,ORD-0280,Material damage,22
+DEF-0401,ORD-0281,Misprint,30
+DEF-0402,ORD-0282,Misprint,42
+DEF-0403,ORD-0283,Wrong label,17
+DEF-0404,ORD-0283,Wrong label,12
+DEF-0405,ORD-0284,Misprint,9
+DEF-0406,ORD-0284,Cut misalignment,6
+DEF-0407,ORD-0285,Seal failure,24
+DEF-0408,ORD-0286,Misprint,35
+DEF-0409,ORD-0286,Misprint,10
+DEF-0410,ORD-0287,Misprint,60
+DEF-0411,ORD-0288,Seal failure,25
+DEF-0412,ORD-0289,Cut misalignment,9
+DEF-0413,ORD-0289,Seal failure,5
+DEF-0414,ORD-0290,Seal failure,23
+DEF-0415,ORD-0290,Wrong label,10
+DEF-0416,ORD-0291,Misprint,26
+DEF-0417,ORD-0291,Misprint,9
+DEF-0418,ORD-0292,Material damage,37
+DEF-0419,ORD-0293,Seal failure,46
+DEF-0420,ORD-0294,Misprint,11
+DEF-0421,ORD-0294,Material damage,10
+DEF-0422,ORD-0295,Misprint,17
+DEF-0423,ORD-0295,Wrong label,15
+DEF-0424,ORD-0296,Seal failure,18
+DEF-0425,ORD-0296,Material damage,4
+DEF-0426,ORD-0297,Seal failure,18
+DEF-0427,ORD-0298,Misprint,45
+DEF-0428,ORD-0298,Seal failure,19
+DEF-0429,ORD-0299,Misprint,31
+DEF-0430,ORD-0300,Cut misalignment,21
+DEF-0431,ORD-0301,Seal failure,46
+DEF-0432,ORD-0302,Misprint,32
+DEF-0433,ORD-0302,Misprint,10
+DEF-0434,ORD-0303,Misprint,26
+DEF-0435,ORD-0304,Seal failure,5
+DEF-0436,ORD-0304,Misprint,2
+DEF-0437,ORD-0305,Seal failure,28
+DEF-0438,ORD-0305,Wrong label,15
+DEF-0439,ORD-0306,Seal failure,44
+DEF-0440,ORD-0307,Material damage,7
+DEF-0441,ORD-0307,Misprint,7
+DEF-0442,ORD-0308,Misprint,34
+DEF-0443,ORD-0309,Material damage,16
+DEF-0444,ORD-0309,Seal failure,7
+DEF-0445,ORD-0310,Wrong label,10

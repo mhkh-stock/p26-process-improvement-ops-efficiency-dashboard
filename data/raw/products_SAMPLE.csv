@@ -1,0 +1,7 @@
+product_code,product_name,category,unit_cost_pkr,unit_price_pkr
+PKG-01,Printed carton (500 ml),Cartons,18,26
+PKG-02,Corrugated box (medium),Boxes,42,58
+PKG-03,Paper carry bag,Bags,12,18
+PKG-04,Printed label roll,Labels,8,13
+PKG-05,Flexible pouch (250 g),Pouches,15,22
+PKG-06,Blister pack tray,Trays,22,31

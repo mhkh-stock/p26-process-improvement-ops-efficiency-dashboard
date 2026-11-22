@@ -1,0 +1,102 @@
+{
+  "total": 16,
+  "passed": 16,
+  "tests": [
+    {
+      "test": "t01_bronze_duplicate_stage_rows.sql",
+      "status": "PASS",
+      "violations": 2,
+      "expected": 2
+    },
+    {
+      "test": "t02_bronze_nonpositive_actual_minutes.sql",
+      "status": "PASS",
+      "violations": 2,
+      "expected": 2
+    },
+    {
+      "test": "t03_bronze_unknown_product.sql",
+      "status": "PASS",
+      "violations": 1,
+      "expected": 1
+    },
+    {
+      "test": "t04_bronze_bad_good_defective_sum.sql",
+      "status": "PASS",
+      "violations": 1,
+      "expected": 1
+    },
+    {
+      "test": "t05_bronze_bad_rework_scrap_sum.sql",
+      "status": "PASS",
+      "violations": 1,
+      "expected": 1
+    },
+    {
+      "test": "t06_bronze_defect_rows_mismatch.sql",
+      "status": "PASS",
+      "violations": 1,
+      "expected": 1
+    },
+    {
+      "test": "t07_silver_no_unknown_product.sql",
+      "status": "PASS",
+      "violations": 0,
+      "expected": 0
+    },
+    {
+      "test": "t08_silver_reconciliation_sums.sql",
+      "status": "PASS",
+      "violations": 0,
+      "expected": 0
+    },
+    {
+      "test": "t09_silver_no_duplicate_stage_rows.sql",
+      "status": "PASS",
+      "violations": 0,
+      "expected": 0
+    },
+    {
+      "test": "t10_silver_stage_times_valid.sql",
+      "status": "PASS",
+      "violations": 0,
+      "expected": 0
+    },
+    {
+      "test": "t11_silver_defects_sum_match.sql",
+      "status": "PASS",
+      "violations": 1,
+      "expected": 1
+    },
+    {
+      "test": "t12_fact_orders_grain.sql",
+      "status": "PASS",
+      "violations": 0,
+      "expected": 0
+    },
+    {
+      "test": "t13_fact_stage_times_complete.sql",
+      "status": "PASS",
+      "violations": 0,
+      "expected": 0
+    },
+    {
+      "test": "t14_fact_totals_reconcile.sql",
+      "status": "PASS",
+      "violations": 0,
+      "expected": 0
+    },
+    {
+      "test": "t15_dim_date_coverage.sql",
+      "status": "PASS",
+      "violations": 0,
+      "expected": 0
+    },
+    {
+      "test": "t16_fact_quality_cost_reconciles.sql",
+      "status": "PASS",
+      "violations": 0,
+      "expected": 0
+    }
+  ]
+}

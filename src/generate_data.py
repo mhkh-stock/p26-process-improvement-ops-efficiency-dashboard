@@ -18,7 +18,8 @@ tests have something real to catch (recorded in data/README.md):
   * 1 order where units_good + units_defective != units_produced
   * 1 order where units_rework + units_scrap != units_defective
   * 1 order whose defect rows sum to more than its units_defective
-Valid orders: 310. Raw order rows total: 311.
+Valid orders: 310 generated + 4 planted bad = 314 raw rows; 311 clean
+after silver (ORD-9994 is kept — only its defect-cause rows are rejected).
 """
 import csv
 import random

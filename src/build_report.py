@@ -383,7 +383,7 @@ def build_pdf(d):
         "python3 src/build_chart.py<br/>"
         "python3 src/build_workbook.py<br/>"
         "python3 src/build_report.py<br/>"
-        "python3 src/checks.py&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# 100+ checks — expect all passing</font>",
+        "python3 src/checks.py&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# 383 checks — expect all passing</font>",
         BODY))
     story.append(Paragraph(
         "Ravi Packaging Pvt Ltd is a fictional packing plant; the four "

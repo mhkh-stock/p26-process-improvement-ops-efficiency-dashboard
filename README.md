@@ -81,7 +81,7 @@ the sample's own pattern, not a finding about the real market.
 | `data/raw/stage_times_SAMPLE.csv` | Stage timings: 1,260 rows (4 stages × 311 orders + 16 planted) |
 | `data/raw/defects_SAMPLE.csv` | Defect-cause rows: 450 rows |
 | `data/raw/products_SAMPLE.csv` | The product master: 6 products |
-| `data/processed/ops_efficiency.db` | The built warehouse (SQLite — NOT committed; rebuilds from the scripts) |
+| `data/processed/ops_efficiency.db` | The built warehouse (SQLite — generated locally by `src/build_pipeline.py`; NOT stored in the repo, rebuilds from the scripts) |
 | `data/processed/fact_*.csv` | The fact tables as CSVs (orders, stage times, defects) |
 | `data/README.md` | Data dictionary + planted defects + known quirks |
 | `sql/schema.sql` | Bronze landing tables + gold star-schema DDL |
@@ -94,8 +94,8 @@ the sample's own pattern, not a finding about the real market.
 | `src/build_chart.py` | Builds the 2 charts from the warehouse |
 | `src/build_workbook.py` | Builds the workbook: 8 sheets, live formulas |
 | `src/build_report.py` | Builds the 2-page report PDF + `dq_report.md` |
-| `src/checks.py` | Verification suite — 100+ checks, all passing (incl. LibreOffice recalc) |
-| `requirements.txt` | Pinned: `openpyxl==3.1.2`, `reportlab==5.0.1`, `matplotlib==3.6.3` (Python 3.12) |
+| `src/checks.py` | Verification suite — 383 checks, all passing (incl. LibreOffice recalc) |
+| `requirements.txt` | Pinned: `openpyxl==3.1.2`, `reportlab==5.0.1`, `matplotlib==3.8.4` (Python 3.12) |
 
 ## How it fits together
 
@@ -112,7 +112,7 @@ Client files (orders, stage times, defects, products) ──▶ bronze_* tables
                      src/build_workbook.py ──▶ ops_efficiency_SAMPLE.xlsx
                      src/build_report.py   ──▶ ops_efficiency_report_SAMPLE.pdf
                      src/build_chart.py    ──▶ 2 charts
-                        ▲ src/checks.py verifies all of it (100+ checks)
+                        ▲ src/checks.py verifies all of it (383 checks)
 ```
 
 ## Headline numbers (SAMPLE — Ravi Packaging Pvt Ltd, 6 months)
@@ -219,6 +219,8 @@ exactly, with zero error values.
 
 ## Reproduce it (2 minutes)
 
+First time only: `pip install -r requirements.txt`
+
 ```bash
 python3 src/generate_data.py    # rebuild the SAMPLE files (seed 20261122)
 python3 src/build_pipeline.py   # bronze → silver → gold → data/processed/ops_efficiency.db
@@ -226,7 +228,7 @@ python3 src/run_tests.py        # 16 tests — expect 16/16 passing
 python3 src/build_chart.py      # 2 charts
 python3 src/build_workbook.py   # outputs/ops_efficiency_SAMPLE.xlsx
 python3 src/build_report.py     # outputs/ops_efficiency_report_SAMPLE.pdf (2 pages) + dq_report.md
-python3 src/checks.py           # 100+ checks — expect all passing
+python3 src/checks.py           # 383 checks — expect all passing
 ```
 
 On a real client file, replace the four CSVs in `data/raw/` with the

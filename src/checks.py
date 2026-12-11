@@ -359,8 +359,13 @@ def main():
     check("overall units/day = 2,033.58",
           abs(units_produced / 136 - 2033.58) < 0.01,
           f"{units_produced / 136:.2f}")
-    check("throughput growth Jan->Jun = 42.75%",
-          abs(100.0 * (2376.36 / 1664.71 - 1) - 42.75) < 0.05)
+    jan_upd = q(conn, """SELECT units_per_day FROM mart_throughput_by_month
+        WHERE month = '2026-01'""")
+    jun_upd = q(conn, """SELECT units_per_day FROM mart_throughput_by_month
+        WHERE month = '2026-06'""")
+    check("throughput growth Jan->Jun = 42.75% (unrounded mart values)",
+          abs(100.0 * (jun_upd / jan_upd - 1) - 42.75) < 0.01,
+          f"{100.0 * (jun_upd / jan_upd - 1):.2f}%")
     check("3 of 6 months beat the 2,000/day target",
           q(conn, """SELECT COUNT(*) FROM mart_throughput_by_month
               WHERE units_per_day >= 2000""") == 3)
@@ -526,12 +531,22 @@ def main():
     if RECALC_DIR.exists():
         shutil.rmtree(RECALC_DIR)
     RECALC_DIR.mkdir(parents=True)
-    res = subprocess.run(
-        ["soffice", "--headless", "--calc", "--convert-to", "xlsx",
-         "--outdir", str(RECALC_DIR), str(WB)],
-        capture_output=True, text=True, timeout=120)
+    try:
+        res = subprocess.run(
+            ["soffice", "--headless", "--calc", "--convert-to", "xlsx",
+             "--outdir", str(RECALC_DIR), str(WB)],
+            capture_output=True, text=True, timeout=120)
+        recalc_ok = res.returncode == 0
+        recalc_detail = ""
+    except FileNotFoundError:
+        recalc_ok = False
+        recalc_detail = "soffice not found — install LibreOffice to run the recalc checks"
+    except subprocess.TimeoutExpired:
+        recalc_ok = False
+        recalc_detail = "LibreOffice recalc timed out after 120s"
     recalc_file = RECALC_DIR / WB.name
-    check("LibreOffice recalculated the workbook", res.returncode == 0 and recalc_file.exists())
+    check("LibreOffice recalculated the workbook",
+          recalc_ok and recalc_file.exists(), recalc_detail)
     if recalc_file.exists():
         rwb = load_workbook(recalc_file, data_only=True)
         errors = []
@@ -619,15 +634,22 @@ def main():
     shutil.rmtree(RECALC_DIR, ignore_errors=True)
 
     # ---------- 20. report PDF is exactly 2 pages ----------
-    res = subprocess.run(["pdfinfo", str(PDF)], capture_output=True, text=True)
+    try:
+        res = subprocess.run(["pdfinfo", str(PDF)], capture_output=True, text=True)
+        pdfinfo_out = res.stdout
+    except FileNotFoundError:
+        pdfinfo_out = ""
     pages = None
-    for line in res.stdout.splitlines():
+    for line in pdfinfo_out.splitlines():
         if line.startswith("Pages:"):
             pages = int(line.split(":")[1].strip())
     check("report PDF exists", PDF.exists())
     check("report PDF is exactly 2 pages", pages == 2, f"{pages} pages")
-    pdf_text = subprocess.run(["pdftotext", str(PDF), "-"],
-                              capture_output=True, text=True).stdout
+    try:
+        pdf_text = subprocess.run(["pdftotext", str(PDF), "-"],
+                                  capture_output=True, text=True).stdout
+    except FileNotFoundError:
+        pdf_text = ""
     for needle in ["PKR 7,162,500", "PKR 121,914", "PKR 190,448", "3.63%",
                    "2.90", "51.36%", "Misprint", "16/16 passing"]:
         check(f"report PDF states verified figure: {needle}", needle in pdf_text)
@@ -694,6 +716,18 @@ def main():
     check("data/README lists the planted order file lines",
           "312" in data_readme and "313" in data_readme
           and "314" in data_readme and "315" in data_readme)
+
+    # ---------- 23. report/workbook builders name nothing from the sample ----------
+    # Regression guard: the bottleneck, worst line, top cause, months
+    # and planted-defect ids must be computed from the data, so these
+    # sample literals must not appear in either builder's source.
+    sample_literals = ["Printing", "Line B", "Misprint", "Dispatch",
+                       "Blister", "PKG-99", "ORD-9994", "January", "June"]
+    for builder in ["src/build_report.py", "src/build_workbook.py"]:
+        src = (ROOT / builder).read_text(encoding="utf-8")
+        found = [s for s in sample_literals if s in src]
+        check(f"{builder} hardcodes no sample names", not found,
+              ", ".join(found))
 
     # ---------- summary ----------
     passed = sum(1 for _, ok, _ in CHECKS if ok)

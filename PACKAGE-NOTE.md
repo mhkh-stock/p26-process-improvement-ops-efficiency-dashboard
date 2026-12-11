@@ -59,7 +59,7 @@ Printing at 2.90 minutes per unit against 2.28 planned (+27.23%,
 PKR 7,162,500 over 6 months, worst line Line B at 4.77% defects,
 top cause Misprint at 38.00% of defects, 8 planted defects found
 exactly (24 raw rows rejected), 16/16 data-quality tests passing,
-383 automated checks passing including a LibreOffice recalculation
+385 automated checks passing including a LibreOffice recalculation
 of the workbook with zero error values and a verified 2-page report
 PDF, and 3 recommendations the owner can act on — fix Printing,
 fix Line B, attack Misprint.

@@ -13,8 +13,9 @@ dashboard built from the plant's own order and stage files
 > generated to show the method. No real business, line or product is
 > involved. What is real is the method: the same cycle-time,
 > throughput, defect-rate and cost logic runs on a real plant's order
-> and stage files the same way, and every number in the report is
-> recomputed from the data, never typed.
+> and stage files the same way, and every number — and every named
+> bottleneck, worst line and top cause — in the report and workbook
+> is recomputed from the data, never typed.
 
 ## Business question it answers
 
@@ -94,7 +95,7 @@ the sample's own pattern, not a finding about the real market.
 | `src/build_chart.py` | Builds the 2 charts from the warehouse |
 | `src/build_workbook.py` | Builds the workbook: 8 sheets, live formulas |
 | `src/build_report.py` | Builds the 2-page report PDF + `dq_report.md` |
-| `src/checks.py` | Verification suite — 383 checks, all passing (incl. LibreOffice recalc) |
+| `src/checks.py` | Verification suite — 385 checks, all passing (incl. LibreOffice recalc) |
 | `requirements.txt` | Pinned: `openpyxl==3.1.2`, `reportlab==5.0.1`, `matplotlib==3.8.4` (Python 3.12) |
 
 ## How it fits together
@@ -112,7 +113,7 @@ Client files (orders, stage times, defects, products) ──▶ bronze_* tables
                      src/build_workbook.py ──▶ ops_efficiency_SAMPLE.xlsx
                      src/build_report.py   ──▶ ops_efficiency_report_SAMPLE.pdf
                      src/build_chart.py    ──▶ 2 charts
-                        ▲ src/checks.py verifies all of it (383 checks)
+                        ▲ src/checks.py verifies all of it (385 checks)
 ```
 
 ## Headline numbers (SAMPLE — Ravi Packaging Pvt Ltd, 6 months)
@@ -183,7 +184,7 @@ are the first place to spend maintenance money.
 | Cause | Defect rows | Units affected | Share | Cost |
 |---|---|---|---|---|
 | Misprint | 165 | 3,797 | 38.00% | PKR 72,299 |
-| Seal failure | 94 | 2,058 | 20.59% | PKR 38,383 |
+| Seal failure | 94 | 2,058 | 20.59% | PKR 38,385 |
 | Cut misalignment | 66 | 1,640 | 16.41% | PKR 29,157 |
 | Wrong label | 62 | 1,339 | 13.40% | PKR 25,464 |
 | Material damage | 58 | 1,159 | 11.60% | PKR 24,515 |
@@ -228,7 +229,7 @@ python3 src/run_tests.py        # 16 tests — expect 16/16 passing
 python3 src/build_chart.py      # 2 charts
 python3 src/build_workbook.py   # outputs/ops_efficiency_SAMPLE.xlsx
 python3 src/build_report.py     # outputs/ops_efficiency_report_SAMPLE.pdf (2 pages) + dq_report.md
-python3 src/checks.py           # 383 checks — expect all passing
+python3 src/checks.py           # 385 checks — expect all passing
 ```
 
 On a real client file, replace the four CSVs in `data/raw/` with the

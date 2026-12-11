@@ -1,6 +1,8 @@
 """Build the ops-efficiency report for P26 — Ravi Packaging Pvt Ltd.
 
-Writes two files, both computed from the warehouse (never typed):
+Writes two files, both computed from the warehouse (numbers AND the
+named bottleneck / worst line / top cause are recomputed from the
+data, never typed, so the report follows whatever file it is run on):
   outputs/ops_efficiency_report_SAMPLE.pdf — exactly 2 pages (checked)
   outputs/dq_report.md                     — findings report: test results,
                                              every defect with its fix,
@@ -19,6 +21,7 @@ import json
 import sqlite3
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 from reportlab.lib import colors
@@ -67,6 +70,18 @@ def pkr(n):
 
 def pct(x):
     return f"{x:.2f}%"
+
+
+def month_label(yyyymm):
+    """'2026-03' -> 'March 2026'."""
+    return datetime.strptime(yyyymm, "%Y-%m").strftime("%B %Y")
+
+
+def line_label(line_id):
+    """'LINE-X' -> 'Line X'; anything else is shown as-is."""
+    if line_id.startswith("LINE-") and len(line_id) > 5:
+        return "Line " + line_id[5:]
+    return line_id
 
 
 def table_style(header=True):
@@ -163,12 +178,13 @@ def collect(conn):
     d["best_month"] = max(d["months"], key=lambda r: r[5])
     d["weak_month"] = min(d["months"], key=lambda r: r[5])
     d["throughput_growth"] = 100.0 * (d["months"][-1][5] / d["months"][0][5] - 1)
-    # Bottleneck savings: excess minutes at Printing, at PKR 2,500/hour.
+    # Bottleneck savings: excess minutes at the bottleneck stage,
+    # at the stated hourly rate.
     b = d["bottleneck"]
     d["excess_min"] = b[3] - b[2]
     d["excess_hours"] = d["excess_min"] / 60.0
     d["saving_pkr"] = round(d["excess_hours"] * HOURLY_RATE_PKR)
-    d["saving_per_month"] = round(d["saving_pkr"] / 6)
+    d["saving_per_month"] = round(d["saving_pkr"] / len(d["months"]))
     d["capacity_units"] = round(d["excess_min"] / b[5])
     # Defect-rate gap: defective units above the 2% target, and their value.
     d["target_defective"] = DEFECT_TARGET * d["units_produced"]
@@ -176,6 +192,12 @@ def collect(conn):
     d["excess_defect_value"] = round(
         d["defect_cost"] * d["excess_defective"] / d["units_defective"])
     d["months_above_target"] = sum(1 for m in d["months"] if m[5] >= THROUGHPUT_TARGET)
+    d["silver_orders"] = conn.execute("SELECT COUNT(*) FROM silver_orders").fetchone()[0]
+    d["silver_stages"] = conn.execute("SELECT COUNT(*) FROM silver_stage_times").fetchone()[0]
+    d["silver_defects"] = conn.execute("SELECT COUNT(*) FROM silver_defects").fetchone()[0]
+    d["dim_date_days"], d["dim_date_first"], d["dim_date_last"] = conn.execute(
+        "SELECT COUNT(*), MIN(date_key), MAX(date_key) FROM dim_date").fetchone()
+    d["beating_plan"] = [s[0] for s in d["stages"] if s[8] < 0]
     return d
 
 
@@ -205,13 +227,17 @@ def defect_lines():
     sums = {}
     for r in defects:
         sums[r["order_id"]] = sums.get(r["order_id"], 0) + int(r["units_affected"])
-    mismatch = [(i, r, sums[r["order_id"]]) for i, r in enumerate(orders, start=2)
+    row_counts = {}
+    for r in defects:
+        row_counts[r["order_id"]] = row_counts.get(r["order_id"], 0) + 1
+    mismatch = [(i, r, sums[r["order_id"]], row_counts[r["order_id"]])
+                for i, r in enumerate(orders, start=2)
                 if r["order_id"] in sums
                 and sums[r["order_id"]] != int(r["units_defective"])]
     return dups, bad_min, unknown, bad_sum1, bad_sum2, mismatch
 
 
-def build_pdf(d):
+def build_pdf(d, tests):
     doc = SimpleDocTemplate(str(PDF), pagesize=A4,
                             leftMargin=16 * mm, rightMargin=16 * mm,
                             topMargin=14 * mm, bottomMargin=14 * mm,
@@ -221,7 +247,9 @@ def build_pdf(d):
     story.append(Paragraph("Ravi Packaging Pvt Ltd — Ops Efficiency Report", TITLE))
     story.append(Paragraph(
         "Process Improvement / Ops Efficiency Dashboard &middot; "
-        "SAMPLE delivery on DEMO data &middot; Jan&ndash;Jun 2026 &middot; "
+        "SAMPLE delivery on DEMO data &middot; "
+        f"{month_label(d['months'][0][0])} &ndash; "
+        f"{month_label(d['months'][-1][0])} &middot; "
         "SQLite + Python + Excel", SUB))
     story.append(Paragraph(
         "<b>Business question:</b> &ldquo;Where is my process wasting time "
@@ -238,10 +266,10 @@ def build_pdf(d):
          "Units per work day (target 2,000)", f"{d['units_per_day']:,.2f}"],
         ["Defect cost", pkr(d["defect_cost"]),
          "Quality cost (rework + scrap)", pkr(d["quality_cost"])],
-        ["Bottleneck: Printing", f"{d['bottleneck'][6]:.2f} min/unit",
-         "Saving if Printing ran to plan", pkr(d["saving_pkr"])],
+        [f"Bottleneck: {d['bottleneck'][0]}", f"{d['bottleneck'][6]:.2f} min/unit",
+         f"Saving if {d['bottleneck'][0]} ran to plan", pkr(d["saving_pkr"])],
         ["Raw rows rejected", f"{d['rejected_rows']} of {d['raw_orders'] + d['raw_stages'] + d['raw_defects']:,}",
-         "DQ tests", "16/16 passing"],
+         "DQ tests", f"{tests['passed']}/{tests['total']} passing"],
     ]
     t = Table([[Paragraph(f"<b>{a}</b>", CELL), Paragraph(b, CELLR),
                 Paragraph(f"<b>{c}</b>", CELL), Paragraph(e, CELLR)]
@@ -249,7 +277,8 @@ def build_pdf(d):
               colWidths=[52 * mm, 38 * mm, 52 * mm, 36 * mm])
     t.setStyle(table_style(header=False))
     story.append(t)
-    story.append(Paragraph("Cycle time by stage — Printing is the bottleneck", H2))
+    story.append(Paragraph(
+        f"Cycle time by stage — {d['bottleneck'][0]} is the bottleneck", H2))
     rows = [[s, f"{o:,}", f"{tp:,}", f"{ta:,}", f"{ap:.2f}", f"{aa:.2f}",
              f"{p90:.2f}", pct(v)]
             for (s, o, tp, ta, tu, ap, aa, p90, v, sh) in d["stages"]]
@@ -262,15 +291,26 @@ def build_pdf(d):
          "Actual", "p90", "Variance"],
         rows, [26 * mm, 16 * mm, 26 * mm, 26 * mm, 20 * mm, 20 * mm,
                16 * mm, 28 * mm], total_row=True))
+    if len(d["beating_plan"]) == 1:
+        beating = f"{d['beating_plan'][0]} is the only stage beating plan."
+    elif d["beating_plan"]:
+        beating = ("Stages beating plan: "
+                   + ", ".join(d["beating_plan"]) + ".")
+    else:
+        beating = "No stage is beating plan."
     story.append(Paragraph(
-        "Minutes are per unit. Printing takes "
+        f"Minutes are per unit. {d['bottleneck'][0]} takes "
         f"{d['bottleneck'][6]:.2f} minutes per unit against "
         f"{d['bottleneck'][5]:.2f} planned "
         f"({pct(d['bottleneck'][8])} over plan) and 9 in 10 orders take "
         f"under {d['bottleneck'][7]:.2f} minutes per unit there. It is "
-        f"{pct(d['bottleneck'][9])} of all stage time. Dispatch is the "
-        "only stage beating plan.", SMALL))
-    story.append(Paragraph("Throughput by month — rising, 3 of 6 months on target", H2))
+        f"{pct(d['bottleneck'][9])} of all stage time. {beating}", SMALL))
+    direction = ("rising" if d["throughput_growth"] > 0
+                 else "falling" if d["throughput_growth"] < 0 else "flat")
+    story.append(Paragraph(
+        f"Throughput by month — {direction}, "
+        f"{d['months_above_target']} of {len(d['months'])} months on target",
+        H2))
     rows = [[m, f"{wd:,}", f"{o:,}", f"{up:,}", f"{upd:,.2f}", f"{upd - THROUGHPUT_TARGET:+,.2f}"]
             for (m, wd, o, up, ug, upd, opd) in d["months"]]
     rows.append(["TOTAL", f"{d['work_days']:,}", f"{d['orders']:,}",
@@ -282,17 +322,22 @@ def build_pdf(d):
         rows, [24 * mm, 24 * mm, 20 * mm, 34 * mm, 34 * mm, 42 * mm],
         total_row=True))
     story.append(Paragraph(
-        f"Throughput rose {pct(d['throughput_growth'])} from January "
-        f"({d['months'][0][5]:,.2f} units/day) to June "
+        f"Throughput moved {pct(d['throughput_growth'])} from "
+        f"{month_label(d['months'][0][0])} "
+        f"({d['months'][0][5]:,.2f} units/day) to "
+        f"{month_label(d['months'][-1][0])} "
         f"({d['months'][-1][5]:,.2f}). Best month: "
         f"{d['best_month'][0]} ({d['best_month'][5]:,.2f}/day); weakest: "
         f"{d['weak_month'][0]} ({d['weak_month'][5]:,.2f}/day). Overall "
-        f"{d['units_per_day']:,.2f} units/day beats the 2,000 target — but "
-        f"only {d['months_above_target']} of 6 months did on their own.",
+        f"{d['units_per_day']:,.2f} units/day against the 2,000 target — "
+        f"but only {d['months_above_target']} of {len(d['months'])} months "
+        f"beat it on their own.",
         BODY))
     story.append(PageBreak())
 
-    story.append(Paragraph("Defects by line — Line B is the problem line", H2))
+    story.append(Paragraph(
+        f"Defects by line — {line_label(d['worst_line'][0])} is the "
+        "problem line", H2))
     rows = [[ln, f"{o:,}", f"{up:,}", f"{ud:,}", pct(dr), pkr(dc), pkr(qc)]
             for (ln, o, up, ud, dr, dc, ru, rc, su, sc, qc) in d["lines"]]
     rows.append(["TOTAL", f"{d['orders']:,}", f"{d['units_produced']:,}",
@@ -304,9 +349,11 @@ def build_pdf(d):
         rows, [22 * mm, 18 * mm, 26 * mm, 24 * mm, 26 * mm, 30 * mm, 32 * mm],
         total_row=True))
     story.append(Paragraph(
-        f"Every line misses the 2.00% target. <b>Line B runs at "
-        f"{pct(d['worst_line'][4])}</b> — {pkr(d['worst_line'][10])} of the "
-        f"{pkr(d['quality_cost'])} quality cost sits on Line B alone. "
+        f"<b>{line_label(d['worst_line'][0])} runs at "
+        f"{pct(d['worst_line'][4])}</b> against the 2.00% target — "
+        f"{pkr(d['worst_line'][10])} of the "
+        f"{pkr(d['quality_cost'])} quality cost sits on "
+        f"{line_label(d['worst_line'][0])} alone. "
         f"Best line is {d['best_line'][0]} at {pct(d['best_line'][4])}. "
         f"Worst product: {d['worst_product'][0]} "
         f"({pct(d['worst_product'][4])}); best: {d['best_product'][0]} "
@@ -327,15 +374,27 @@ def build_pdf(d):
         rows, [20 * mm, 20 * mm, 28 * mm, 16 * mm, 26 * mm, 16 * mm,
                26 * mm, 26 * mm], total_row=True))
     story.append(Paragraph("Defects found and fixed", H2))
+    dups, bad_min, unknown, bad_sum1, bad_sum2, mismatch = defect_lines()
+    n_defects = (len(dups) + len(bad_min) + len(unknown) + len(bad_sum1)
+                 + len(bad_sum2) + len(mismatch))
+    unknown_txt = ", ".join(
+        f"{r['order_id']} (product {r['product_code']})"
+        for _, r in unknown) or "none"
+    mismatch_txt = ", ".join(
+        f"{r['order_id']} (cause rows add to {total} units against "
+        f"{r['units_defective']} defective)"
+        for _, r, total, _n in mismatch) or "none"
     story.append(Paragraph(
         f"The silver layer rejected <b>{d['rejected_rows']} raw rows</b> "
-        f"as a consequence of 8 planted defects: 2 exact duplicate stage "
-        f"rows, 2 stage rows with minutes &le; 0, 1 order with an unknown "
-        f"product (PKG-99), 1 order where good + defective did not equal "
-        f"produced, 1 order where rework + scrap did not equal defective, "
-        f"and 1 order (ORD-9994) whose defect-cause rows added to 40 "
-        f"units against 35 defective — its cause rows were rejected as a "
-        f"whole. The raw files are untouched; every rejected row is listed "
+        f"as a consequence of {n_defects} defects: {len(dups)} exact "
+        f"duplicate stage rows, {len(bad_min)} stage rows with minutes "
+        f"&le; 0, {len(unknown)} order(s) with an unknown product "
+        f"({unknown_txt}), {len(bad_sum1)} order(s) where good + "
+        f"defective did not equal produced, {len(bad_sum2)} order(s) "
+        f"where rework + scrap did not equal defective, and "
+        f"{len(mismatch)} order(s) whose defect-cause rows do not add up "
+        f"({mismatch_txt}) — those cause rows were rejected as a whole. "
+        f"The raw files are untouched; every rejected row is listed "
         f"with its file line number in <i>outputs/dq_report.md</i>.",
         BODY))
     story.append(Paragraph("Method — and the stated assumptions", H2))
@@ -348,33 +407,40 @@ def build_pdf(d):
         "units &times; 40% of unit cost (the plant's stated rework rate: "
         "labour + materials to fix). Scrap cost = scrap units &times; "
         "full unit cost. Quality cost = rework + scrap. "
-        "<b>Saving if Printing ran to plan:</b> Printing ran "
+        f"<b>Saving if {d['bottleneck'][0]} ran to plan:</b> "
+        f"{d['bottleneck'][0]} ran "
         f"{d['excess_min']:,} minutes over plan "
-        f"({d['excess_hours']:,.1f} hours) &times; PKR 2,500/hour "
+        f"({d['excess_hours']:,.1f} hours) &times; PKR "
+        f"{HOURLY_RATE_PKR:,}/hour "
         f"(stated blended labour + machine rate) = "
-        f"<b>{pkr(d['saving_pkr'])}</b> over 6 months "
+        f"<b>{pkr(d['saving_pkr'])}</b> over {len(d['months'])} months "
         f"({pkr(d['saving_per_month'])}/month) — assuming freed time "
         "converts 1:1 to productive capacity, worth about "
-        f"{d['capacity_units']:,} extra units at Printing's planned rate. "
+        f"{d['capacity_units']:,} extra units at the bottleneck's "
+        "planned rate. "
         "At the 2.00% defect target the plant would have made "
         f"{d['excess_defective']:,.0f} fewer defective units, worth about "
         f"{pkr(d['excess_defect_value'])} of defect cost.", BODY))
     story.append(Paragraph("Three recommendations", H2))
     story.append(Paragraph(
-        "1. <b>Fix Printing first — it is half the plant's time.</b> "
-        f"Printing is {pct(d['bottleneck'][9])} of all stage time and "
-        f"{pct(d['bottleneck'][8])} over plan; bringing it to plan is "
-        f"worth {pkr(d['saving_pkr'])} in 6 months at the stated rate. "
-        "Check the plate changeover and ink-drying steps before buying "
-        "anything. 2. <b>Fix Line B before the other lines.</b> It runs "
+        f"1. <b>Fix {d['bottleneck'][0]} first — it is the biggest "
+        f"share of the plant's time.</b> "
+        f"{d['bottleneck'][0]} is {pct(d['bottleneck'][9])} of all "
+        f"stage time and {pct(d['bottleneck'][8])} over plan; bringing "
+        f"it to plan is worth {pkr(d['saving_pkr'])} in "
+        f"{len(d['months'])} months at the stated rate. "
+        "Check the changeover and setup steps there before buying "
+        f"anything. 2. <b>Fix {line_label(d['worst_line'][0])} before "
+        "the other lines.</b> It runs "
         f"at {pct(d['worst_line'][4])} defects against a 2.00% target and "
-        f"carries {pkr(d['worst_line'][10])} of the quality cost — the "
-        "older machines are the first place to spend maintenance money. "
-        f"3. <b>Attack Misprint.</b> {d['top_cause'][0]} is "
+        f"carries {pkr(d['worst_line'][10])} of the quality cost — that "
+        "line is the first place to spend maintenance money. "
+        f"3. <b>Attack {d['top_cause'][0]}.</b> {d['top_cause'][0]} is "
         f"{pct(d['top_cause'][3])} of all defective units "
-        f"({pkr(d['top_cause'][4])}); a pre-press proof check on the "
-        "worst products (blister trays, pouches, cartons) cuts the "
-        "biggest single cause.", BODY))
+        f"({pkr(d['top_cause'][4])}); an inspection check aimed at that "
+        f"cause, starting with the worst product "
+        f"({d['worst_product'][0]}), cuts the biggest single cause.",
+        BODY))
     story.append(Paragraph("Reproduce it (2 minutes)", H2))
     story.append(Paragraph(
         "<font face='Courier' size='8'>python3 src/generate_data.py<br/>"
@@ -383,7 +449,7 @@ def build_pdf(d):
         "python3 src/build_chart.py<br/>"
         "python3 src/build_workbook.py<br/>"
         "python3 src/build_report.py<br/>"
-        "python3 src/checks.py&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# 383 checks — expect all passing</font>",
+        "python3 src/checks.py&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# 385 checks — expect all passing</font>",
         BODY))
     story.append(Paragraph(
         "Ravi Packaging Pvt Ltd is a fictional packing plant; the four "
@@ -411,11 +477,15 @@ def build_dq(d, tests):
     for t in tests["tests"]:
         lines.append(f"| `{t['test']}` | {t['status']} | {t['violations']} | {t['expected']} |")
     lines.append("")
-    lines.append("## Planted defects — found exactly (8 defects, 24 rows rejected)\n")
+    n_defects = (len(dups) + len(bad_min) + len(unknown) + len(bad_sum1)
+                 + len(bad_sum2) + len(mismatch))
+    lines.append(f"## Planted defects — found exactly ({n_defects} defects, "
+                 f"{d['rejected_rows']} rows rejected)\n")
     lines.append("File line numbers count from the top of the CSV file "
                  "(header is line 1). Rejecting a bad order also rejects "
-                 "its stage rows and defect rows, which is why 8 defects "
-                 "remove 24 rows. The raw files are never changed.\n")
+                 "its stage rows and defect rows, which is why "
+                 f"{n_defects} defects remove {d['rejected_rows']} rows. "
+                 "The raw files are never changed.\n")
     lines.append("### Exact duplicate stage rows (2)\n")
     for first, second, r in dups:
         lines.append(f"- Stage file lines {first} &amp; {second} are the same row "
@@ -449,30 +519,40 @@ def build_dq(d, tests):
                      f"{int(r['units_rework']) + int(r['units_scrap'])}). "
                      "The order, its 4 stage rows and its defect row are rejected.")
     lines.append("\n### Defect-cause rows do not add up (1)\n")
-    for i, r, total in mismatch:
+    for i, r, total, _nrows in mismatch:
         lines.append(f"- Orders file line {i} ({r['order_id']}: "
                      f"{r['units_defective']} defective units, but the "
                      f"defect-cause rows add to {total}). The order itself "
                      "is kept (its own sums are fine) but both cause rows "
                      "are rejected — the split cannot be trusted.")
     lines.append("\n## Reconciliation (bronze → silver → gold)\n")
+    rej_orders = d["raw_orders"] - d["silver_orders"]
+    rej_stages = d["raw_stages"] - d["silver_stages"]
+    rej_defects = d["raw_defects"] - d["silver_defects"]
+    mismatch_rows = sum(n for _i, _r, _t, n in mismatch)
+    mismatch_ids = ", ".join(r["order_id"] for _i, r, _t, _n in mismatch)
     lines.append(f"- Clean orders (silver = gold fact_orders): {d['orders']:,} "
-                 f"of {d['raw_orders']:,} raw orders (3 rejected)")
+                 f"of {d['raw_orders']:,} raw orders ({rej_orders} rejected)")
     lines.append(f"- Clean stage rows: "
-                 f"{d['raw_stages'] - 16:,} of {d['raw_stages']:,} raw rows "
-                 f"(16 rejected: 2 duplicates, 2 bad minutes, 12 from the "
-                 f"3 rejected orders)")
+                 f"{d['silver_stages']:,} of {d['raw_stages']:,} raw rows "
+                 f"({rej_stages} rejected: {len(dups)} duplicates, "
+                 f"{len(bad_min)} bad minutes, "
+                 f"{rej_stages - len(dups) - len(bad_min)} from the "
+                 f"{rej_orders} rejected orders)")
     lines.append(f"- Clean defect rows: "
-                 f"{d['raw_defects'] - 5:,} of {d['raw_defects']:,} raw rows "
-                 f"(5 rejected: 3 from the rejected orders, 2 from ORD-9994)")
+                 f"{d['silver_defects']:,} of {d['raw_defects']:,} raw rows "
+                 f"({rej_defects} rejected: "
+                 f"{rej_defects - mismatch_rows} from the rejected orders, "
+                 f"{mismatch_rows} from {mismatch_ids})")
     lines.append(f"- Units produced (clean): {d['units_produced']:,} "
                  f"({d['units_good']:,} good + {d['units_defective']:,} defective)")
     lines.append(f"- Defect rate: {d['defect_rate']:.2f}% "
                  f"(target 2.00%)")
     lines.append(f"- Throughput: {d['units_per_day']:,.2f} units per work "
-                 f"day (target 2,000), up {d['throughput_growth']:.2f}% "
-                 f"January to June")
-    lines.append(f"- Worst line: Line B — "
+                 f"day (target 2,000), {d['throughput_growth']:+.2f}% "
+                 f"{month_label(d['months'][0][0])} to "
+                 f"{month_label(d['months'][-1][0])}")
+    lines.append(f"- Worst line: {line_label(d['worst_line'][0])} — "
                  f"{d['worst_line'][4]:.2f}% defect rate, quality cost "
                  f"PKR {d['worst_line'][10]:,}")
     lines.append(f"- Top defect cause: {d['top_cause'][0]} — "
@@ -483,19 +563,23 @@ def build_dq(d, tests):
                  f"· rework cost: PKR {d['rework_cost']:,} "
                  f"· scrap cost: PKR {d['scrap_cost']:,} "
                  f"· quality cost: PKR {d['quality_cost']:,}")
-    lines.append(f"- Bottleneck: Printing — {d['bottleneck'][6]:.2f} min/unit "
+    lines.append(f"- Bottleneck: {d['bottleneck'][0]} — {d['bottleneck'][6]:.2f} min/unit "
                  f"actual vs {d['bottleneck'][5]:.2f} planned "
                  f"({d['bottleneck'][8]:.2f}% over plan), "
                  f"{d['bottleneck'][9]:.2f}% of all stage time, "
                  f"{d['excess_min']:,} excess minutes = "
-                 f"PKR {d['saving_pkr']:,} at PKR 2,500/hour")
+                 f"PKR {d['saving_pkr']:,} at PKR {HOURLY_RATE_PKR:,}/hour")
     lines.append("\n## What the tests prove\n")
-    lines.append("- Bronze counts are exactly the planted defects (2 / 2 / 1 / 1 / 1 / 1).")
+    lines.append("- Bronze counts are exactly the planted defects "
+                 f"({len(dups)} / {len(bad_min)} / {len(unknown)} / "
+                 f"{len(bad_sum1)} / {len(bad_sum2)} / {len(mismatch)}).")
     lines.append("- Silver holds no duplicates, no minutes &le; 0, no unknown "
                  "products, and every order passes both reconciliation sums.")
     lines.append("- Gold fact_orders has one row per silver order, every order "
-                 "has exactly 4 stage rows, and its totals equal silver's.")
-    lines.append("- dim_date covers all 181 days, Jan–Jun 2026, with no gaps.")
+                 f"has exactly {len(d['stages'])} stage rows, and its totals "
+                 "equal silver's.")
+    lines.append(f"- dim_date covers all {d['dim_date_days']} days, "
+                 f"{d['dim_date_first']} to {d['dim_date_last']}, with no gaps.")
     lines.append("- Rework + scrap = defective on every order, and rework cost "
                  "is exactly 40% of unit cost x rework units.")
     DQ.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -503,8 +587,13 @@ def build_dq(d, tests):
 
 
 def page_count(path):
-    res = subprocess.run(["pdfinfo", str(path)], capture_output=True,
-                         text=True)
+    try:
+        res = subprocess.run(["pdfinfo", str(path)], capture_output=True,
+                             text=True)
+    except FileNotFoundError:
+        print("pdfinfo not found — install poppler-utils to verify the "
+              "page count")
+        return -1
     for line in res.stdout.splitlines():
         if line.startswith("Pages:"):
             return int(line.split(":")[1].strip())
@@ -516,7 +605,7 @@ def main():
     tests = json.loads(TESTS_JSON.read_text(encoding="utf-8"))
     d = collect(conn)
     conn.close()
-    build_pdf(d)
+    build_pdf(d, tests)
     build_dq(d, tests)
     n = page_count(PDF)
     print(f"report PDF pages: {n}")

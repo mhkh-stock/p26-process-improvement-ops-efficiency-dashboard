@@ -1,12 +1,15 @@
 """Build the P26 ops-efficiency warehouse: bronze -> silver -> gold.
 
 Loads the SAMPLE CSVs into bronze, runs the silver cleaning models and
-the gold star schema + marts, fills dim_date (181 days, Jan-Jun 2026)
-and the p90 cycle time per stage (SQLite has no percentile function),
-then exports the fact tables and marts as CSVs.
+the gold star schema + marts, fills dim_date (every day from the first
+day of the earliest order month to the last day of the latest — 181
+days, Jan-Jun 2026, on the sample) and the p90 cycle time per stage
+(SQLite has no percentile function), then exports the fact tables and
+marts as CSVs.
 
 Usage:  python3 src/build_pipeline.py
 """
+import calendar
 import csv
 import sqlite3
 from datetime import date, timedelta
@@ -74,9 +77,14 @@ def main():
     run_sql(conn, ROOT / "sql" / "silver_defects.sql")
     run_sql(conn, ROOT / "sql" / "gold_dimensions.sql")
 
-    # dim_date: every day 2026-01-01 .. 2026-06-30
-    d = date(2026, 1, 1)
-    while d <= date(2026, 6, 30):
+    # dim_date: every day of the months the orders span
+    first, last = conn.execute(
+        "SELECT MIN(order_date), MAX(order_date) FROM silver_orders").fetchone()
+    fy, fm = int(first[:4]), int(first[5:7])
+    ly, lm = int(last[:4]), int(last[5:7])
+    d = date(fy, fm, 1)
+    end = date(ly, lm, calendar.monthrange(ly, lm)[1])
+    while d <= end:
         conn.execute("INSERT INTO dim_date VALUES (?, ?, ?)",
                      (d.isoformat(), d.strftime("%Y-%m"), d.weekday()))
         d += timedelta(days=1)

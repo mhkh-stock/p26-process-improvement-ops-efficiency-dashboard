@@ -60,7 +60,7 @@ File line numbers count from the top of the CSV file (header is line 1). Rejecti
 - Clean defect rows: 445 of 450 raw rows (5 rejected: 3 from the rejected orders, 2 from ORD-9994)
 - Units produced (clean): 276,567 (266,539 good + 10,028 defective)
 - Defect rate: 3.63% (target 2.00%)
-- Throughput: 2,033.58 units per work day (target 2,000), up 42.75% January to June
+- Throughput: 2,033.58 units per work day (target 2,000), +42.75% January 2026 to June 2026
 - Worst line: Line B — 4.77% defect rate, quality cost PKR 56,448
 - Top defect cause: Misprint — 3,797 units (38.00% of defects, PKR 72,299)
 - Defect cost: PKR 190,448 · rework cost: PKR 45,684 · scrap cost: PKR 76,230 · quality cost: PKR 121,914
@@ -71,5 +71,5 @@ File line numbers count from the top of the CSV file (header is line 1). Rejecti
 - Bronze counts are exactly the planted defects (2 / 2 / 1 / 1 / 1 / 1).
 - Silver holds no duplicates, no minutes &le; 0, no unknown products, and every order passes both reconciliation sums.
 - Gold fact_orders has one row per silver order, every order has exactly 4 stage rows, and its totals equal silver's.
-- dim_date covers all 181 days, Jan–Jun 2026, with no gaps.
+- dim_date covers all 181 days, 2026-01-01 to 2026-06-30, with no gaps.
 - Rework + scrap = defective on every order, and rework cost is exactly 40% of unit cost x rework units.

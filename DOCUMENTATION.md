@@ -386,7 +386,6 @@ The cause total is 9,993 units, not 10,028. ORD-9994's 35 defective units have n
 - **No foreign keys are declared.** Gold primary keys are declared. Relationships between facts and dimensions are proven by tests, not enforced by the database.
 - **The recommendations name where, not how.** The data proves which stage, line, product, and cause carry the problem. The suggested floor actions in the report are template wording. This project does not do a time-and-motion study, and it does not talk to plant staff.
 - **It is a re-run pack, not a live dashboard.** Next month's files mean running the build again. Nothing updates itself, and nothing connects to plant software.
-- **One README figure is wrong.** The README defect-cause table states Seal failure cost as PKR 38,385. The warehouse, the mart CSV, and my recompute all say PKR 38,383, and the README table total of PKR 189,818 matches the correct figure. This document uses PKR 38,383. I have not changed the README in this pass.
 
 ## 13. File structure
 

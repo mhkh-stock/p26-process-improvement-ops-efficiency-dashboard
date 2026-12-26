@@ -184,7 +184,7 @@ are the first place to spend maintenance money.
 | Cause | Defect rows | Units affected | Share | Cost |
 |---|---|---|---|---|
 | Misprint | 165 | 3,797 | 38.00% | PKR 72,299 |
-| Seal failure | 94 | 2,058 | 20.59% | PKR 38,385 |
+| Seal failure | 94 | 2,058 | 20.59% | PKR 38,383 |
 | Cut misalignment | 66 | 1,640 | 16.41% | PKR 29,157 |
 | Wrong label | 62 | 1,339 | 13.40% | PKR 25,464 |
 | Material damage | 58 | 1,159 | 11.60% | PKR 24,515 |
